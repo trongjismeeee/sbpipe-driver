@@ -1,0 +1,46 @@
+=== QEMU guest: running: ./demo_buggy.sh
+=== variant sbpipe_nolock: tests T09 T15
+[ RUN] T09 (B6) writes <= 64 bytes are atomic and never interleaved
+      FAIL: timed out after 10 s (task hung: deadlock or lost wake-up)
+[FAIL] T09 (B6) writes <= 64 bytes are atomic and never interleaved  (10.02s)
+[ RUN] T15 (C1) stress 4 writers + 4 readers, every byte read exactly once
+      4 writers + 4 readers on /dev/sbpipe0 for 60 s, 64-byte records
+      t= 10s written=391 MB read=458 MB dup=3418205 corrupt=73422 torn=0
+      t= 20s written=724 MB read=838 MB dup=5784692 corrupt=126171 torn=0
+      t= 30s written=917 MB read=1062 MB dup=6596771 corrupt=126171 torn=0
+      t= 40s written=1132 MB read=1302 MB dup=7259224 corrupt=126171 torn=0
+      t= 50s written=1341 MB read=1539 MB dup=7959090 corrupt=126171 torn=0
+      t= 60s written=1549 MB read=1778 MB dup=8732131 corrupt=126171 torn=0
+      duration=60.1s records=25384718 written=1624621952 B read=1865404608 B
+      lost=5096083 duplicated=8732141 corrupted/mixed=126171 torn_reads=0 out_of_order=4651416 write_errors=3 hung_threads=0
+      FAIL at tests/sbtest.c:933: short 64-byte writes
+[FAIL] T15 (C1) stress 4 writers + 4 readers, every byte read exactly once  (60.14s)
+sbtest: 2 run, 0 passed, 2 failed
+>>> sbpipe_nolock: BUG DETECTED by T09 T15 
+=== variant sbpipe_sleeplock: tests T05 T08 T16
+[ RUN] T05 (B2) read sleeps on empty buffer while a writer is open
+      FAIL: timed out after 10 s (task hung: deadlock or lost wake-up)
+[FAIL] T05 (B2) read sleeps on empty buffer while a writer is open  (10.02s)
+[ RUN] T08 (B5) write sleeps on full buffer until a reader frees space
+      FAIL: timed out after 10 s (task hung: deadlock or lost wake-up)
+[FAIL] T08 (B5) write sleeps on full buffer until a reader frees space  (10.01s)
+[ RUN] T16 (C2) no sleeping while holding the lock the waker needs
+      FAIL: timed out after 10 s (task hung: deadlock or lost wake-up)
+[FAIL] T16 (C2) no sleeping while holding the lock the waker needs  (10.01s)
+sbtest: 3 run, 0 passed, 3 failed
+>>> sbpipe_sleeplock: BUG DETECTED by T05 T08 T16 
+--- dmesg
+[    2.572481] sbpipe-buggy-demo-20261215-031931
+[    2.600274] sbpipe_nolock: loading out-of-tree module taints kernel.
+[    2.600382] tsc: Refined TSC clocksource calibration: 2299.998 MHz
+[    2.600567] sbpipe_nolock: module verification failed: signature and/or required key missing - tainting kernel
+[    2.600785] clocksource: tsc: mask: 0xffffffffffffffff max_cycles: 0x212733415c7, max_idle_ns: 440795236380 ns
+[    2.602208] clocksource: Switched to clocksource tsc
+[    2.611891] sbpipe: loaded, major 240, 2 devices, capacity 4096, variant nolock (deliberately broken: no locking)
+[   74.890068] sbpipe: unloaded
+[   74.943494] sbpipe: loaded, major 240, 2 devices, capacity 4096, variant sleeplock (deliberately broken: sleeps holding the lock)
+[  107.063865] sbpipe: unloaded
+Log: logs/buggy-20261215-031931.log
+RESULT: the test suite detected both deliberately broken drivers
+=== GUEST EXIT 0
+[  107.132881] reboot: Power down

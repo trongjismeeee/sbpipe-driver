@@ -1,0 +1,105 @@
+=== QEMU guest: running: ./run_all.sh -n
+=== sbpipe test run 20261215-031622 ===
+module:   sbpipe
+kernel:   7.0.0-48-generic  (x86_64)
+cpus:     4
+compiler: 
+--- loaded sbpipe.ko: 240 sbpipe 
+crw-------    1 0        0         240,   0 Dec 15 03:16 /dev/sbpipe0
+crw-------    1 0        0         240,   1 Dec 15 03:16 /dev/sbpipe1
+[PASS] T01a capacity module parameter defaults to 4096
+--- C test suite (capacity 4096)
+[ RUN] T01 (S1-S3) two devices auto-created, dynamic major, ring of `capacity` bytes
+      major=240 capacity=4096
+[PASS] T01 (S1-S3) two devices auto-created, dynamic major, ring of `capacity` bytes  (0.03s)
+[ RUN] T02 (S3) devices do not share buffer/state
+[PASS] T02 (S3) devices do not share buffer/state  (0.02s)
+[ RUN] T03 (S4) stream device: lseek/pread/pwrite -> ESPIPE
+[PASS] T03 (S4) stream device: lseek/pread/pwrite -> ESPIPE  (0.02s)
+[ RUN] T04 (B1) read returns <= requested, oldest bytes first, removes them (with wrap-around)
+[PASS] T04 (B1) read returns <= requested, oldest bytes first, removes them (with wrap-around)  (0.02s)
+[ RUN] T05 (B2) read sleeps on empty buffer while a writer is open
+[PASS] T05 (B2) read sleeps on empty buffer while a writer is open  (0.33s)
+[ RUN] T06 (B3) read returns 0 when empty and no writer is open
+[PASS] T06 (B3) read returns 0 when empty and no writer is open  (0.64s)
+[ RUN] T07 (B4) write stores as many bytes as fit and returns that count
+[PASS] T07 (B4) write stores as many bytes as fit and returns that count  (0.02s)
+[ RUN] T08 (B5) write sleeps on full buffer until a reader frees space
+[PASS] T08 (B5) write sleeps on full buffer until a reader frees space  (0.64s)
+[ RUN] T09 (B6) writes <= 64 bytes are atomic and never interleaved
+      120000 records of 5..64 bytes from 4 writers, none interleaved
+[PASS] T09 (B6) writes <= 64 bytes are atomic and never interleaved  (0.68s)
+[ RUN] T10 (B7) O_NONBLOCK read/write return EAGAIN instead of sleeping
+[PASS] T10 (B7) O_NONBLOCK read/write return EAGAIN instead of sleeping  (0.02s)
+[ RUN] T11 (B8) signal during sleep -> -ERESTARTSYS (EINTR / SA_RESTART)
+[PASS] T11 (B8) signal during sleep -> -ERESTARTSYS (EINTR / SA_RESTART)  (1.25s)
+[ RUN] T12 (B9) invalid user pointer -> EFAULT, buffer unchanged
+[PASS] T12 (B9) invalid user pointer -> EFAULT, buffer unchanged  (0.02s)
+[ RUN] T13 (B10) poll: readable iff data, writable iff free space, wakes up
+[PASS] T13 (B10) poll: readable iff data, writable iff free space, wakes up  (0.42s)
+[ RUN] T15 (C1) stress 4 writers + 4 readers, every byte read exactly once
+      4 writers + 4 readers on /dev/sbpipe0 for 60 s, 64-byte records
+      t= 10s written=45 MB read=45 MB dup=0 corrupt=0 torn=0
+      t= 20s written=91 MB read=91 MB dup=0 corrupt=0 torn=0
+      t= 30s written=139 MB read=139 MB dup=0 corrupt=0 torn=0
+      t= 40s written=186 MB read=186 MB dup=0 corrupt=0 torn=0
+      t= 50s written=233 MB read=233 MB dup=0 corrupt=0 torn=0
+      t= 60s written=281 MB read=281 MB dup=0 corrupt=0 torn=0
+      duration=60.0s records=4604552 written=294691328 B read=294691328 B
+      lost=0 duplicated=0 corrupted/mixed=0 torn_reads=0 out_of_order=0 write_errors=0 hung_threads=0
+[PASS] T15 (C1) stress 4 writers + 4 readers, every byte read exactly once  (60.07s)
+[ RUN] T16 (C2) no sleeping while holding the lock the waker needs
+[PASS] T16 (C2) no sleeping while holding the lock the waker needs  (0.94s)
+sbtest: 15 run, 15 passed, 0 failed
+--- T14 rmmod while a file is open
+    rmmod refused while open (refcnt 2)
+[PASS] T14 (B11) rmmod refused while a file is open; after close it unloads and leaves nothing
+--- T17 capacity module parameter
+    re-running functional tests with capacity=128
+[PASS] T01 (S1-S3) two devices auto-created, dynamic major, ring of `capacity` bytes  (0.02s)
+[PASS] T04 (B1) read returns <= requested, oldest bytes first, removes them (with wrap-around)  (0.02s)
+[PASS] T07 (B4) write stores as many bytes as fit and returns that count  (0.02s)
+[PASS] T08 (B5) write sleeps on full buffer until a reader frees space  (0.63s)
+[PASS] T09 (B6) writes <= 64 bytes are atomic and never interleaved  (1.98s)
+[PASS] T10 (B7) O_NONBLOCK read/write return EAGAIN instead of sleeping  (0.02s)
+[PASS] T13 (B10) poll: readable iff data, writable iff free space, wakes up  (0.43s)
+sbtest: 7 run, 7 passed, 0 failed
+[PASS] T17 (S3) capacity parameter: 128 works, < 64 rejected
+--- T18 dmesg check
+[    2.421538] sbpipe-test-start-20261215-031622
+[    2.442632] sbpipe: loading out-of-tree module taints kernel.
+[    2.442875] sbpipe: module verification failed: signature and/or required key missing - tainting kernel
+[    2.454911] sbpipe: loaded, major 240, 2 devices, capacity 4096, variant correct
+[   68.171732] sbpipe: unloaded
+[   68.731747] sbpipe: capacity must be in [64, 16777216]
+[   68.770352] sbpipe: capacity must be in [64, 16777216]
+[   68.806288] sbpipe: loaded, major 240, 2 devices, capacity 128, variant correct
+[   72.007247] sbpipe: unloaded
+[PASS] T18 (C3) dmesg has no oops, BUG or WARNING during the whole run
+
+=================== SUMMARY (sbpipe) ===================
+  T01a PASS capacity module parameter defaults to 4096
+  T01 PASS (S1-S3) two devices auto-created, dynamic major, ring of `capacity` bytes
+  T02 PASS (S3) devices do not share buffer/state
+  T03 PASS (S4) stream device: lseek/pread/pwrite -> ESPIPE
+  T04 PASS (B1) read returns <= requested, oldest bytes first, removes them (with wrap-around)
+  T05 PASS (B2) read sleeps on empty buffer while a writer is open
+  T06 PASS (B3) read returns 0 when empty and no writer is open
+  T07 PASS (B4) write stores as many bytes as fit and returns that count
+  T08 PASS (B5) write sleeps on full buffer until a reader frees space
+  T09 PASS (B6) writes <= 64 bytes are atomic and never interleaved
+  T10 PASS (B7) O_NONBLOCK read/write return EAGAIN instead of sleeping
+  T11 PASS (B8) signal during sleep -> -ERESTARTSYS (EINTR / SA_RESTART)
+  T12 PASS (B9) invalid user pointer -> EFAULT, buffer unchanged
+  T13 PASS (B10) poll: readable iff data, writable iff free space, wakes up
+  T15 PASS (C1) stress 4 writers + 4 readers, every byte read exactly once
+  T16 PASS (C2) no sleeping while holding the lock the waker needs
+  T14 PASS (B11) rmmod refused while a file is open; after close it unloads and leaves nothing
+  T17 PASS (S3) capacity parameter: 128 works, < 64 rejected
+  T18 PASS (C3) dmesg has no oops, BUG or WARNING during the whole run
+  total 19, passed 19, failed 0
+ALL TESTS PASSED
+Log:   logs/run-20261215-031622.log
+dmesg: logs/dmesg-20261215-031622.log
+=== GUEST EXIT 0
+[   72.135644] reboot: Power down
